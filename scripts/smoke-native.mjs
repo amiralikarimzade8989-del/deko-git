@@ -12,15 +12,18 @@ mkdirSync(repo);
 const port = Number(process.env.DEKO_SMOKE_PORT ?? 9339);
 const debug = `http://127.0.0.1:${port}`;
 const git = (args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
-const run = spawn(executable, [], { windowsHide: true, stdio: 'ignore', env: {
+const run = spawn(executable, [], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'], env: {
   ...process.env,
   WEBVIEW2_USER_DATA_FOLDER: profile,
   DEKO_WORKSPACE_DATA_DIR: join(root, 'app-data'),
   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
 } });
 let browser;
+let errors = '';
+run.stderr.setEncoding('utf8').on('data', chunk => { errors = (errors + chunk).slice(-4000); });
 try {
-  for (let n = 0; n < 40; n++) {
+  for (let n = 0; n < 60; n++) {
+    if (run.exitCode !== null) throw Error(`DeKo Git exited with ${run.exitCode}. ${errors}`);
     try { if ((await fetch(debug + '/json/version')).ok) break; } catch { /* Wait for the app. */ }
     await new Promise(done => setTimeout(done, 500));
   }
