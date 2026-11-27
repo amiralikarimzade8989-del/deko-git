@@ -1,0 +1,30 @@
+{
+  "assets": [
+    {
+      "file": "logo.png",
+      "origin": "Original DeKo Git mark produced by scripts/make-assets.py",
+      "license": "MIT"
+    },
+    {
+      "file": "mascot.webp",
+      "origin": "OpenAI ImageGen output commissioned for DeKo Git",
+      "usage": "Bundled product artwork",
+      "prompt": "Original monochrome desktop Git application welcome mascot, a small friendly black graphite branching robot made of soft 3D matte charcoal beads with two tiny white eyes on the large main node and two connected round nodes like an actual Git branch. Bright white porcelain stand, isolated on fully transparent background, clean silhouette, premium polished tactile product illustration, soft studio lighting. No text, no human, no background elements. Wide composition asset centered with full margins."
+    },
+    {
+      "file": "src-tauri/icons/icon.png, src-tauri/icons/icon.ico",
+      "origin": "Original DeKo Git mark",
+      "license": "MIT"
+    },
+    {
+      "file": "Inter Variable and Vazirmatn Variable",
+      "origin": "Fontsource packages",
+      "license": "SIL Open Font License 1.1"
+    },
+    {
+      "file": "Lucide icons",
+      "origin": "lucide-react",
+      "license": "ISC"
+    }
+  ]
+}

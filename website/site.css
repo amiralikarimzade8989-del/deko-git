@@ -1,0 +1,29 @@
+:root { color-scheme:light; font:16px system-ui,sans-serif; color:#1a1b17; background:#f6f6f3; }
+* { box-sizing:border-box; }
+body { margin:0; }
+a { color:inherit; text-underline-offset:4px; }
+a:focus-visible { outline:2px solid #245c93; outline-offset:5px; }
+header,main,footer { max-width:1152px; margin:auto; padding-inline:32px; }
+header { min-height:74px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+nav,footer { display:flex; flex-wrap:wrap; gap:22px; }
+nav a,.brand { text-decoration:none; }
+nav a:hover,.brand:hover { text-decoration:underline; }
+.brand { display:flex; align-items:center; gap:9px; font-weight:700; letter-spacing:-.025em; }
+.brand img { width:34px; }
+.hero { position:relative; display:grid; min-height:430px; grid-template-columns:1.2fr .8fr; align-items:center; padding:43px; gap:15px; overflow:hidden; background:#e7e7e1; border:1px solid #d4d5ce; border-radius:15px; }
+.hero img { width:100%; max-height:365px; object-fit:contain; transform:scale(1.12); }
+h1 { font-size:clamp(3rem,8vw,6.05rem); font-weight:700; letter-spacing:-.069em; line-height:.96; margin:0; }
+h2 { font-size:clamp(1.9rem,4vw,3rem); margin:0 0 16px; letter-spacing:-.05em; }
+h3 { margin:0; font-size:1.1rem; }
+p { line-height:1.6; color:#464942; max-width:54ch; }
+.primary { display:inline-flex; border:1px solid #1a1b17; border-radius:7px; color:white; background:#1a1b17; font-weight:620; padding:12px 16px; text-decoration:none; margin-top:8px; }
+.primary:hover { background:#3b3e36; }
+.screenshot { padding:22px 0; }
+.screenshot img { width:100%; border-radius:10px; border:1px solid #d4d5ce; display:block; }
+.plain { padding:35px 0; border-top:1px solid #d4d5ce; }
+.guide-grid,.downloads { display:grid; gap:16px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.downloads { grid-template-columns:repeat(2,minmax(0,1fr)); }
+article { padding:18px; border:1px solid #d4d5ce; background:white; border-radius:8px; }
+footer { min-height:90px; align-items:center; border-top:1px solid #d4d5ce; color:#464942; }
+footer strong { margin-inline-end:auto; color:#1a1b17; }
+@media (max-width:720px) { header,main,footer { padding-inline:17px; } .hero { padding:20px; min-height:0; grid-template-columns:1fr; } .hero img { max-height:225px; } .guide-grid,.downloads { grid-template-columns:1fr; } nav { gap:12px; font-size:.85rem; } footer { padding-block:18px; } }
