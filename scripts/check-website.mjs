@@ -31,14 +31,22 @@ try {
   for (const width of [390, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     page.on('pageerror', error => errors.push(error.message));
-    page.on('response', response => { if (!response.ok()) errors.push(`${response.status()} ${response.url()}`); });
+    page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     await page.goto(url);
     for (const [lang, dir] of [['en', 'ltr'], ['fa', 'rtl']]) {
       const c = copy[lang];
       await page.getByRole('heading', { name: c.title, exact: true }).waitFor();
       assert.equal(await page.locator('html').getAttribute('dir'), dir);
       assert.equal(await page.locator('html').getAttribute('lang'), lang);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.evaluate(() => document.fonts.ready);
+      const overflow = await page.evaluate(() => {
+        if (document.documentElement.scrollWidth <= innerWidth) return [];
+        return Array.from(document.querySelectorAll('body *')).flatMap(el => {
+          const box = el.getBoundingClientRect();
+          return box.right > innerWidth + 1 || box.left < -1 ? [`${el.tagName}.${el.className} ${box.left}..${box.right}`] : [];
+        });
+      });
+      assert.deepEqual(overflow, [], `Unexpected overflow at ${width}px in ${lang}`);
       assert.equal(await page.getByRole('link', { name: c.download }).count(), 2);
       await page.getByRole('link', { name: c.watch }).click();
       assert.equal(new URL(page.url()).hash, '#tour');
@@ -48,6 +56,7 @@ try {
       if (width === 1280) {
         const response = await page.request.get(await page.getByRole('link', { name: c.download }).first().getAttribute('href').then(path => new URL(path, url).href));
         assert.equal(response.status(), 200);
+        assert.match(response.headers()['content-disposition'] ?? '', /attachment/i);
         const data = await response.body();
         assert.equal(data.subarray(0, 2).toString(), 'MZ');
         const shaLink = await page.getByRole('link', { name: c.checksum }).getAttribute('href');

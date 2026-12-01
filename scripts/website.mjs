@@ -14,6 +14,8 @@ const base = bundled ? '' : `${repo}/releases/download/${tag}`;
 const paths = ['M3 7h6l2 2h10v10H3z', 'M6 3h8l4 4v14H6zM9 10h6m-6 4h6m-6 4h4', 'M7 18h11a4 4 0 1 0-1-8 6 6 0 0 0-11 1 3.5 3.5 0 0 0 1 7z'];
 const icon = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 
+const stylesheet = readFileSync(new URL('website/site.css', root), 'utf8');
+
 function page(lang) {
   const c = copy[lang];
   const fa = lang === 'fa';
@@ -25,7 +27,7 @@ function page(lang) {
   <meta name="description" content="${c.intro}"><meta name="theme-color" content="#e9f4ed">
   <title>DeKo Git | ${c.title}</title>
   <link rel="alternate" hreflang="en" href="/"><link rel="alternate" hreflang="fa" href="/fa/">
-  <link rel="icon" href="/deku-portrait.webp"><link rel="stylesheet" href="/site.css">
+  <link rel="icon" href="/deku-portrait.webp"><style>${stylesheet}</style>
 </head>
 <body>
   <a class="skip" href="#content">${c.skip}</a>
@@ -69,7 +71,7 @@ mkdirSync(new URL('fa/', output), { recursive: true });
 writeFileSync(new URL('index.html', output), page('en'));
 writeFileSync(new URL('fa/index.html', output), page('fa'));
 for (const [source, target] of [
-  ['website/site.css', 'site.css'], ['website/workspace.png', 'workspace-en.png'], ['website/workspace-fa.png', 'workspace-fa.png'],
+  ['website/workspace.png', 'workspace-en.png'], ['website/workspace-fa.png', 'workspace-fa.png'],
   ['website/tour-en.png', 'tour-en.png'], ['website/tour-fa.png', 'tour-fa.png'],
   ['public/deku/portrait.webp', 'deku-portrait.webp'], ['public/deku/hero.webp', 'deku-hero.webp'], ['PRIVACY.md', 'PRIVACY.md'], ['LICENSE', 'LICENSE.txt'],
   ['node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2', 'inter.woff2'],
