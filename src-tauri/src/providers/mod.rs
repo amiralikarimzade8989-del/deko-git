@@ -1,3 +1,5 @@
+pub mod github_cli;
+
 use crate::{
     git::{error, Result},
     platform::Metadata,
@@ -344,6 +346,30 @@ pub enum ProviderRequest {
         slug: String,
     },
 }
+pub(crate) fn active_token(app: &AppHandle) -> Option<String> {
+    selected_token(app).ok()
+}
+
+fn selected_token(app: &AppHandle) -> Result<String> {
+    let settings = app.state::<Metadata>().profile()?.settings;
+    let login = settings
+        .get("github")
+        .filter(|login| !login.is_empty())
+        .ok_or_else(|| error("authentication", "Sign in to GitHub."))?;
+    if settings
+        .get(&format!("github_source.{login}"))
+        .is_some_and(|source| source == "cli")
+    {
+        return github_cli::session_token(app, Some(login));
+    }
+    entry(login)?.get_password().map_err(|_| {
+        error(
+            "authentication",
+            "Unlock the keyring or reconnect your GitHub account.",
+        )
+    })
+}
+
 fn slug_path(slug: &str) -> Result<String> {
     let valid = |s: &str| {
         !s.is_empty()
@@ -365,16 +391,7 @@ fn slug_path(slug: &str) -> Result<String> {
 
 #[tauri::command]
 pub async fn github_request(app: AppHandle, request: ProviderRequest) -> Result<Value> {
-    let settings = app.state::<Metadata>().profile()?.settings;
-    let login = settings
-        .get("github")
-        .ok_or_else(|| error("authentication", "Sign in to GitHub."))?;
-    let token = entry(login)?.get_password().map_err(|_| {
-        error(
-            "authentication",
-            "Unlock the keyring or reconnect your GitHub account.",
-        )
-    })?;
+    let token = crate::background(move || selected_token(&app)).await?;
     match request {
         ProviderRequest::List { page } => {
             api(

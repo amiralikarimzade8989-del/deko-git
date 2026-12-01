@@ -91,7 +91,7 @@ export function Tools({ status, run, inspect, ask, busy }: { status?: Status; ru
   ];
   return <div className="page stack">
     <div className="page-intro"><h1>{t('tools')}</h1><p>{l('Use guided Git operations or look up specialist commands.', 'از عملیات راهنمایی‌شده استفاده کنید یا فرمان‌های تخصصی را پیدا کنید.')}</p></div>
-    <div className="segments"><button aria-pressed={!catalog} onClick={() => setCatalog(false)}><Wrench size={16}/>{l('Guided tools', 'ابزارهای راهنمایی‌شده')}</button><button aria-pressed={catalog} onClick={() => setCatalog(true)}><BookOpen size={16}/>{l('Command catalog', 'فهرست فرمان‌ها')}</button></div>
+    <div className="segments"><button aria-pressed={!catalog} onClick={() => setCatalog(false)}><Wrench size={16}/>{l('Guided tools', 'ابزارهای راهنمایی‌شده')}</button><button data-tour="command-catalog" aria-pressed={catalog} onClick={() => setCatalog(true)}><BookOpen size={16}/>{l('Command catalog', 'فهرست فرمان‌ها')}</button></div>
     {error && <Message error>{error}</Message>}
     {catalog ? <>
       <input placeholder={l('Find a Git command', 'پیدا کردن فرمان گیت')} aria-label={l('Find a Git command', 'پیدا کردن فرمان گیت')} value={term} onChange={e => setTerm(e.target.value)}/>

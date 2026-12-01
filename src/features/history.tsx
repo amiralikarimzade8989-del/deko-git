@@ -53,11 +53,11 @@ export function History({ path, revision, inspect, run, ask, advanced, openSearc
     <div className="page-intro"><h1>{l('Version history', 'تاریخچهٔ نسخه‌ها')}</h1><p>{l('Inspect previous versions and see how work paths connect.', 'نسخه‌های پیشین و ارتباط مسیرهای کار را بررسی کنید.')}</p></div>
     <div className="inline toolbar">
       <form className="inline" onSubmit={e => { e.preventDefault(); setTerm(search); setOffset(0); }}>
-        <input value={search} onChange={e => setSearch(e.target.value)} aria-label={l('Search commit messages', 'جست‌وجوی پیام نسخه‌ها')} placeholder={l('Search commit messages', 'جست‌وجوی پیام نسخه‌ها')}/><button aria-label={l('Search', 'جست‌وجو')}><Search size={17}/></button>
+        <input data-tour="history-search" value={search} onChange={e => setSearch(e.target.value)} aria-label={l('Search commit messages', 'جست‌وجوی پیام نسخه‌ها')} placeholder={l('Search commit messages', 'جست‌وجوی پیام نسخه‌ها')}/><button aria-label={l('Search', 'جست‌وجو')}><Search size={17}/></button>
       </form>
       <div className="segments">
         <button aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>{l('List', 'فهرست')}</button>
-        <button aria-pressed={layout === 'graph'} onClick={() => setLayout('graph')}>{l('Graph', 'نمودار')}</button>
+        <button data-tour="history-graph" aria-pressed={layout === 'graph'} onClick={() => setLayout('graph')}>{l('Graph', 'نمودار')}</button>
       </div>
       {advanced && <button onClick={() => ask({ kind: 'compare', title: l('Compare versions', 'مقایسهٔ نسخه‌ها'), read: true, inputs: [
         { key: 'a', label: l('Base version or work path', 'نسخه یا مسیر پایه') }, { key: 'b', label: l('Target version or work path', 'نسخه یا مسیر مقصد'), default: 'HEAD' },
@@ -69,7 +69,7 @@ export function History({ path, revision, inspect, run, ask, advanced, openSearc
         nodesConnectable={false} onNodeClick={(_, node) => { const row = rows.find(commit => commit.oid === node.id); if (row) choose(row); }} fitView fitViewOptions={{ maxZoom: 1 }}>
         <Background gap={22}/><Controls showInteractive={false}/>
       </ReactFlow></div> : <div className="panel commit-list">
-        {rows.map(commit => <button key={commit.oid} className="commit-row" aria-pressed={selected?.oid === commit.oid} onClick={() => choose(commit)}>
+        {rows.map(commit => <button data-tour="saved-version" key={commit.oid} className="commit-row" aria-pressed={selected?.oid === commit.oid} onClick={() => choose(commit)}>
           <span className="timeline-icon"><GitCommitHorizontal size={17}/></span>
           <span><strong dir="auto">{commit.summary}</strong><small>{commit.author} · {new Date(commit.date).toLocaleDateString(uiLocale)}{commit.refs && ` · ${commit.refs}`}</small></span>
           <code dir="ltr">{commit.oid.slice(0, 8)}</code>

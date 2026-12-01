@@ -3,8 +3,8 @@ mod platform;
 mod providers;
 
 use git::{
-    error, exec,
-    operations::{branch_name, operate, Reply, Request},
+    error,
+    operations::{branch_name, operate_authenticated, Reply, Request},
     simple, snapshot, Result, Snapshot,
 };
 use platform::{Metadata, Profile};
@@ -207,8 +207,10 @@ async fn project(app: AppHandle, request: ProjectRequest) -> Result<Opened> {
                 if request.depth > 0 { args.extend(["--depth", &depth]); }
                 if request.partial { args.push("--filter=blob:none"); }
                 if request.sparse { args.push("--sparse"); }
-                args.extend(["--", git::git_url(&request.url)?, &request.name]);
-                exec(Some(&folder), args, None, &AtomicBool::new(false), true)?.checked()?;
+                let url = git::git_url(&request.url)?;
+                let token = if git::github_https(url) { providers::active_token(&app) } else { None };
+                args.extend(["--", url, &request.name]);
+                git::exec_authenticated(Some(&folder), args, None, &AtomicBool::new(false), true, token.as_deref())?.checked()?;
                 destination
             }
         };
@@ -264,6 +266,39 @@ async fn status(app: AppHandle, path: String) -> Result<Snapshot> {
     .await
 }
 
+fn transfer_token(app: &AppHandle, root: &Path, request: &Request) -> Option<String> {
+    use git::operations::Kind;
+    let (fetch, push) = match request.kind {
+        Kind::Fetch | Kind::Pull => (true, false),
+        Kind::Push | Kind::PushTag | Kind::DeleteRemoteBranch => (false, true),
+        Kind::Sync => (true, true),
+        _ => return None,
+    };
+    if request.a.is_empty()
+        || !request
+            .a
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+    {
+        return None;
+    }
+    for push_url in [false, true]
+        .into_iter()
+        .filter(|is_push| if *is_push { push } else { fetch })
+    {
+        let mut args = vec!["remote", "get-url", "--all"];
+        if push_url {
+            args.push("--push");
+        }
+        args.extend(["--", &request.a]);
+        let urls = simple(Some(root), &args).ok()?;
+        if urls.trim().is_empty() || !urls.lines().all(|url| git::github_https(url.trim())) {
+            return None;
+        }
+    }
+    providers::active_token(app)
+}
+
 #[tauri::command]
 async fn git_operation(app: AppHandle, path: String, request: Request) -> Result<Reply> {
     background(move || {
@@ -277,7 +312,8 @@ async fn git_operation(app: AppHandle, path: String, request: Request) -> Result
                 } else {
                     None
                 };
-            let mut reply = operate(&repo.path, request, cancel)?;
+            let token = transfer_token(&app, &repo.path, &request);
+            let mut reply = operate_authenticated(&repo.path, request, cancel, token.as_deref())?;
             if let Some(backup) = backup {
                 reply
                     .text
@@ -329,6 +365,7 @@ async fn command_catalog() -> Result<String> {
 fn open_help(app: AppHandle, page: String) -> Result<()> {
     let url = match page.as_str() {
         "git" => "https://git-scm.com/downloads".to_owned(),
+        "github-cli" => "https://cli.github.com/".to_owned(),
         "oauth" => "https://github.com/settings/developers".to_owned(),
         "lfs" => "https://git-lfs.com/".to_owned(),
         name if !name.is_empty()
@@ -361,6 +398,7 @@ fn setting(meta: tauri::State<Metadata>, key: String, value: String) -> Result<(
             | "motion"
             | "scale"
             | "onboarded"
+            | "welcomeTour"
             | "tabs"
             | "searches"
             | "accent"
@@ -423,6 +461,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Workspace::default())
         .manage(providers::Auth::default())
+        .manage(providers::github_cli::SignIn::default())
         .setup(|app| {
             let home = data_directory(app.handle())?;
             let meta = Metadata::open(&home).map_err(|e| std::io::Error::other(e.message))?;
@@ -444,6 +483,9 @@ pub fn run() {
             pin,
             providers::device_start,
             providers::device_browser,
+            providers::github_cli::github_start,
+            providers::github_cli::github_poll,
+            providers::github_cli::github_cancel,
             providers::device_poll,
             providers::device_cancel,
             providers::disconnect,

@@ -95,15 +95,37 @@ details summary { cursor:pointer; color:var(--second); padding-block:5px; }
 .home-content,.page { margin-inline:auto; padding:32px; max-width:1200px; }
 .home-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px; }
 .pill { display:inline-flex; align-items:center; gap:7px; color:var(--second); background:var(--surface); padding:5px 9px; border-radius:20px; border:1px solid var(--line); font-size:.8rem; white-space:nowrap; }
-.welcome { display:grid; grid-template-columns:1.18fr .82fr; isolation:isolate; position:relative; min-height:283px; overflow:hidden; border:1px solid #d8d8d4; border-radius:13px; background:var(--hero); color:#171816; }
-.welcome-copy { align-self:center; position:relative; z-index:1; padding:27px; min-width:0; }
-.welcome-mark { display:inline-flex; width:33px; height:33px; align-items:center; justify-content:center; border-radius:7px; background:#d6d7d1; margin-bottom:12px; }
-.welcome h2 { font-size:clamp(1.7rem,3.12vw,3.1rem); line-height:1.06; font-weight:670; letter-spacing:-.056em; }
-[dir="rtl"] .welcome h2 { letter-spacing:0; line-height:1.26; }
-.welcome p { color:#3f433c; margin:12px 0 16px; max-width:38ch; }
-.welcome .primary { --action:#191a18; --on-action:white; }
-.welcome-art { position:relative; min-height:100%; overflow:hidden; display:grid; place-items:center; background:radial-gradient(ellipse at 49% 50%,#fbfbf8b3 4%,transparent 72%); }
-.welcome-art img { width:100%; height:100%; max-height:288px; min-height:170px; object-fit:contain; transform:scale(1.15); }
+.welcome {
+
+  display:grid;
+  grid-template-columns:minmax(0,1.27fr) minmax(0,.93fr);
+  isolation:isolate;
+  position:relative;
+  min-height:272px;
+  overflow:hidden;
+  border:1px solid #c9dfd2;
+  border-radius:15px;
+  background:linear-gradient(to var(--welcome-end, right), #f2faf5 8%, #e0f2e7 66%, #cfead9);
+  color:#172d23;
+}
+[dir="rtl"] .welcome { --welcome-end:left; }
+[data-theme="dark"] .welcome {
+  background:linear-gradient(to var(--welcome-end, right), #1a3026 8%, #214232 66%, #285540);
+  color:#f1f9f3;
+  border-color:#365847;
+}
+.welcome-copy { align-self:center; z-index:1; padding:clamp(20px,3.15vw,42px); min-width:0; }
+.welcome h2 { font-size:clamp(1.74rem,3vw,2.88rem); line-height:1.12; font-weight:750; letter-spacing:-.045em; text-wrap:balance; }
+[dir="rtl"] .welcome h2 { letter-spacing:0; line-height:1.27; }
+.welcome p { color:inherit; margin:12px 0 19px; max-width:50ch; line-height:1.65; }
+.welcome-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.welcome-actions button { min-height:38px; }
+.welcome-actions .primary { --action:#146345; --on-action:#fff; }
+[data-theme="dark"] .welcome-actions .primary { --action:#a7ebca; --on-action:#153b2b; }
+.welcome-secondary { background:transparent; color:inherit; border-color:color-mix(in srgb, currentColor 26%, transparent); }
+.welcome-secondary:hover { background:color-mix(in srgb, currentColor 9%, transparent); }
+.welcome-art { position:relative; display:grid; place-items:end center; min-width:0; }
+.welcome-art img { display:block; width:100%; height:auto; max-width:410px; max-height:299px; object-fit:contain; object-position:center bottom; }
 .actions-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; margin:16px 0 29px; }
 .action-card { justify-content:flex-start; text-align:start; gap:10px; min-height:94px; padding:12px; border-radius:9px; }
 .card-icon { display:grid; place-items:center; width:38px; height:38px; flex-shrink:0; border-radius:8px; border:1px solid var(--line); background:var(--soft); }
@@ -239,7 +261,8 @@ dialog::backdrop { background:#0006; }
   .top-search { min-width:0; }
   .mode-control { min-width:0; }
   .changes-layout,.welcome { grid-template-columns:minmax(0,1fr); }
-  .welcome-art { display:none; }
+  .welcome-copy { padding:19px 18px 6px; }
+  .welcome-art img { max-height:174px; }
   .actions-grid,.tool-grid { grid-template-columns:1fr; }
   .action-card { min-height:62px; }
   .home-content,.page { padding:16px; }

@@ -41,7 +41,7 @@ export function useWorkspace() {
       if (v.status === 'fulfilled') setVersion(v.value);
       if (p.status === 'rejected') { report(p.reason); setLoaded(true); return; }
       setProfile(p.value);
-      if (p.value.settings.onboarded === 'yes' && v.status === 'fulfilled') {
+      if (v.status === 'fulfilled') {
         try {
           const saved: unknown = JSON.parse(p.value.settings.tabs || '[]');
           if (Array.isArray(saved)) {
@@ -57,7 +57,7 @@ export function useWorkspace() {
 
   const tabPaths = JSON.stringify(tabs.map(tab => tab.path));
   useEffect(() => {
-    if (loaded && native && profile.settings.onboarded === 'yes' && tabPaths !== (profile.settings.tabs ?? '[]')) {
+    if (loaded && native && tabPaths !== (profile.settings.tabs ?? '[]')) {
       void preference('tabs', tabPaths).catch(report);
     }
   }, [loaded, tabPaths, preference, profile.settings.onboarded, profile.settings.tabs, report]);
@@ -70,8 +70,8 @@ export function useWorkspace() {
   }, [refresh, reload, report]);
 
   const open = useCallback(async (folder: string) => {
-    try { add(await call<Repo>('project', { request: { mode: 'open', folder } })); } catch (e) { report(e); }
-  }, [add, report]);
+    add(await call<Repo>('project', { request: { mode: 'open', folder } }));
+  }, [add]);
 
   const remove = (key: string) => {
     if (busy.current.has(key)) return;
@@ -89,20 +89,22 @@ export function useWorkspace() {
     } catch (e) { report(e); }
   };
 
-  const perform = async (tab: Tab, request: Request) => {
+  const perform = async (tab: Tab, request: Request, onError?: (info: ReturnType<typeof failure>) => void) => {
     if (busy.current.has(tab.path)) return false;
     busy.current.add(tab.path);
     update(tab.path, { loading: true });
     setNotice(undefined);
+    let errorAfterRefresh: ReturnType<typeof failure> | undefined;
     try {
       const reply = await git(tab.path, request);
       setNotice({ text: reply.text.trim() || '✓' });
       return true;
-    } catch (e) { report(e); return false; }
+    } catch (e) { report(e); if (onError) errorAfterRefresh = failure(e); return false; }
     finally {
       await refresh(tab.path, tab.marker + 1);
       update(tab.path, { loading: false });
       busy.current.delete(tab.path);
+      if (errorAfterRefresh) onError?.(errorAfterRefresh);
       void reload().catch(report);
     }
   };

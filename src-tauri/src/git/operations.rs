@@ -360,6 +360,15 @@ fn sequence(s: &str) -> Result<&str> {
 }
 
 pub fn operate(root: &Path, request: Request, cancel: &AtomicBool) -> Result<Reply> {
+    operate_authenticated(root, request, cancel, None)
+}
+
+pub(crate) fn operate_authenticated(
+    root: &Path,
+    request: Request,
+    cancel: &AtomicBool,
+    github_token: Option<&str>,
+) -> Result<Reply> {
     use Kind::*;
     if request.confirmation() && !request.confirmed {
         return Err(error(
@@ -381,7 +390,7 @@ pub fn operate(root: &Path, request: Request, cancel: &AtomicBool) -> Result<Rep
     let raw = |args: &[&str]| exec(Some(root), args, None, cancel, false)?.checked();
     let run = |args: &[&str]| raw(args).map(Reply::text);
     let network = |args: &[&str]| {
-        exec(Some(root), args, None, cancel, true)?
+        super::exec_authenticated(Some(root), args, None, cancel, true, github_token)?
             .checked()
             .map(|s| Reply::text(redact(&s)))
     };

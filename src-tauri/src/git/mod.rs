@@ -84,7 +84,9 @@ impl Output {
             return Ok(self.stdout);
         }
         let lower = self.stderr.to_ascii_lowercase();
-        let code = if lower.contains("dubious ownership") {
+        let code = if lower.contains("not a git repository") {
+            "not_repository"
+        } else if lower.contains("dubious ownership") {
             "ownership"
         } else if lower.contains("authentication")
             || lower.contains("could not read username")
@@ -137,6 +139,17 @@ pub fn exec(
     cancel: &AtomicBool,
     long: bool,
 ) -> Result<Output> {
+    exec_authenticated(root, args, input, cancel, long, None)
+}
+
+pub(crate) fn exec_authenticated(
+    root: Option<&Path>,
+    args: impl IntoIterator<Item = impl AsRef<OsStr>>,
+    input: Option<Vec<u8>>,
+    cancel: &AtomicBool,
+    long: bool,
+    token: Option<&str>,
+) -> Result<Output> {
     let mut command = Command::new(executable()?);
     let args: Vec<OsString> = args.into_iter().map(|a| a.as_ref().into()).collect();
     if let Some(path) = root {
@@ -147,6 +160,23 @@ pub fn exec(
         if name.starts_with("GIT_") || name.starts_with("GCM_") {
             command.env_remove(key);
         }
+    }
+    command.env_remove("DEKO_GIT_AUTHORIZATION");
+    if let Some(token) = token {
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        let encoded = STANDARD.encode(format!("x-access-token:{token}"));
+        command
+            .arg("--config-env=http.https://github.com/.extraHeader=DEKO_GIT_AUTHORIZATION")
+            .args([
+                "-c",
+                "http.https://github.com/.followRedirects=false",
+                "-c",
+                "http.https://github.com/.sslVerify=true",
+            ])
+            .env(
+                "DEKO_GIT_AUTHORIZATION",
+                format!("Authorization: Basic {encoded}"),
+            );
     }
     command
         .args([
@@ -362,6 +392,18 @@ pub fn snapshot(root: &Path, bare: bool, cancel: &AtomicBool) -> Result<Snapshot
         })
         .into();
     Ok(result)
+}
+
+pub(crate) fn github_https(value: &str) -> bool {
+    url::Url::parse(value).ok().is_some_and(|address| {
+        address.scheme() == "https"
+            && address.host_str() == Some("github.com")
+            && address.port().is_none()
+            && address.username().is_empty()
+            && address.password().is_none()
+            && address.query().is_none()
+            && address.fragment().is_none()
+    })
 }
 
 pub fn git_url(value: &str) -> Result<&str> {

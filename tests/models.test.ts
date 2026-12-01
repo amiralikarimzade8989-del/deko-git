@@ -29,3 +29,22 @@ describe('Git command catalog', () => {
     expect(classifyCommand('foo','Deprecated commands')).toBe('deprecated');
   });
 });
+
+describe('learning library', () => {
+  it('includes locations, examples, results and troubleshooting for every lesson', async () => {
+    const [{ tour, extraLessons }, { starterNotes }, { advancedNotes }] = await Promise.all([
+      import('../src/features/lessons'),
+      import('../src/features/lesson-notes-start'),
+      import('../src/features/lesson-notes-advanced'),
+    ]);
+    const notes = { ...starterNotes, ...advancedNotes };
+    const ids = [...tour, ...extraLessons].map(lesson => lesson.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(notes[id], id).toBeDefined();
+      for (const field of ['where', 'example', 'result', 'fix'] as const) {
+        expect(notes[id][field].every(text => text.trim().length > 0), id + ' ' + field).toBe(true);
+      }
+    }
+  });
+});

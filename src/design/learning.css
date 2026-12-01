@@ -1,0 +1,70 @@
+
+
+
+.lesson-steps { counter-reset:lesson; display:grid; gap:10px; padding:0; list-style:none; }
+.lesson-steps li { display:grid; grid-template-columns:24px minmax(0,1fr); gap:9px; align-items:start; }
+.lesson-steps li > span { display:grid; place-items:center; width:23px; height:23px; border-radius:50%; background:var(--soft); color:var(--ink); border:1px solid var(--line); font-size:.78rem; font-weight:650; }
+.lesson-steps li p { margin:0; }
+
+
+
+
+
+
+
+
+.learning-hub { display:grid; gap:20px; max-width:940px; }
+.learn-hero { display:grid; grid-template-columns:1fr auto; align-items:center; gap:20px; min-height:190px; padding:22px; border-radius:12px; border:1px solid var(--line); background:var(--surface); }
+.learn-hero p { margin:8px 0 14px; color:var(--second); }
+.learn-hero img { width:170px; height:135px; object-fit:contain; padding:7px; border-radius:12px; background:radial-gradient(ellipse at 50% 38%,#f6f7f4,#e3e6e2); }
+.learn-search { display:flex; align-items:center; gap:10px; color:var(--second); }
+.learn-search input { flex:1; }
+.learn-group h2 { margin-bottom:8px; }
+.lesson-card { border-bottom:1px solid var(--line); padding:10px 13px; }
+.lesson-card:last-child { border-bottom:0; }
+.lesson-card summary strong { color:var(--ink); }
+.lesson-card summary small { display:block; margin-inline-start:17px; font-size:.8rem; }
+.lesson-card .lesson-steps { padding:8px 0; }
+.lesson-card > button { margin-inline-start:32px; }
+@media (max-width:680px) {
+
+
+
+
+
+
+  .learn-hero img { display:none; }
+  .learn-hero { grid-template-columns:1fr; }
+}
+
+
+
+
+
+.lesson-notes { display:grid; gap:8px; margin:0; }
+.lesson-notes > div { padding:8px 10px; border-inline-start:3px solid #32a176; border-radius:6px; background:var(--soft); }
+.lesson-notes dt,.git-glossary dt { font-size:.83rem; font-weight:680; }
+.lesson-notes dd,.git-glossary dd { margin:3px 0 0; color:var(--second); font-size:.9rem; line-height:1.55; overflow-wrap:anywhere; }
+.lesson-body { display:grid; grid-template-columns:minmax(0,1fr) 124px; gap:12px; padding:8px 0 12px; }
+.lesson-body > img { align-self:start; width:124px; height:114px; padding:5px; border-radius:9px; object-fit:contain; background:radial-gradient(ellipse,#eefbf2,#d4eddf); }
+.lesson-instructions .lesson-steps { margin-top:0; }
+.git-glossary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:10px; gap:7px; }
+.git-glossary > div { padding:10px; border:1px solid var(--line); border-radius:7px; }
+.deku-coach { display:flex; align-items:center; gap:11px; margin:12px 32px -8px; min-height:60px; padding:5px 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface); flex-shrink:0; }
+.deku-coach img { flex:none; width:48px; height:48px; border-radius:8px; background:#e2f3e8; object-fit:contain; }
+.deku-coach div { flex:1; min-width:0; }
+.deku-coach strong { font-size:.85rem; }
+.deku-coach p { font-size:.82rem; color:var(--second); margin:1px 0; }
+.deku-coach button { flex:none; font-size:.82rem; }
+
+
+.deku-trust { display:flex; align-items:end; gap:6px; color:var(--second); }
+.deku-trust img { object-fit:contain; background:#e2f3e8; border-radius:9px; }
+.deku-sign-in { display:grid; grid-template-columns:94px minmax(0,1fr); align-items:center; gap:12px; border:1px solid var(--line); border-radius:9px; padding:5px 8px; background:var(--soft); }
+.deku-sign-in img { object-fit:contain; }
+@media (max-width:680px) {
+  .deku-coach { margin-inline:13px; flex-wrap:wrap; }
+  .lesson-body { grid-template-columns:minmax(0,1fr); }
+  .lesson-body > img { grid-row:1; width:74px; height:67px; }
+  .git-glossary { grid-template-columns:minmax(0,1fr); }
+}

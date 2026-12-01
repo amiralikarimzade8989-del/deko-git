@@ -6,7 +6,7 @@ The release is a working implementation of the daily workflow and a subset of th
 | --- | --- | --- |
 | 1–9 | Tauri, React, strict TypeScript, Git adapter, SQLite, lockfiles and tests | full IPC schema generation and settings corruption recovery |
 | 10–19 | Monochrome identity, two themes, accent, resizable three-panel workspace, mode toggle, mascot, tour, Git detection | bespoke art for each tour pose and complete installer localization |
-| 20–27 | Native GitHub Device Flow, OS keyring, account switch, author preview, open/create/clone, recent and restored tabs | official release OAuth registration and live authorization tests, hosted organizations and account-specific transport verification |
+| 20–27 | Native GitHub Device Flow, OS keyring, account switch, author preview, open/create/clone, recent and restored tabs | live authorization tests with a user account, hosted organizations and account-specific transport verification |
 | 28–38 | State and file categorization, per-file and per-section staging, Monaco comparison, image previews, commits, opt-in tracked-file snapshots, rule and stash tools, activity | more diff controls, non-UTF8 previews and privacy redaction audit |
 | 39–55 | history, interactive parent graph, compare, searchable messages/actions, branches, merge/rebase/cherry-pick/revert/reset, conflict editing, tags, line and file history, bisect | full search fields, richer merge and rebase preview, exhaustive workflows for rename/delete conflicts and binary files |
 | 56–63 | Add/edit/rename/remove remotes, fetch/pull/push, outgoing preview, upstream status, synchronization, last fetch time and GitHub API list/create/pull/release read operations | live multi-provider API adapters, provider reviews and verified server timestamp |
@@ -16,4 +16,4 @@ The release is a working implementation of the daily workflow and a subset of th
 | 90–97 | Version-specific command inventory and documentation links, direct workflows for common Git commands | alternative native or guided execution for some specialist commands and external tooling |
 | 98–100 | Source layout, locks, licensed assets, build instructions, release notes and command matrix | cross-platform release equivalence and remaining acceptance items above |
 
-Native GitHub actions need a configured public Client ID and user authorization. Signed updates need externally provisioned signing material and an HTTPS feed. Test repository URLs and credentials are supplied by release operators.
+GitHub actions use the account connected in DeKo Git through the official GitHub CLI and need user authorization. Signed updates need externally provisioned signing material and an HTTPS feed. Test repository URLs and credentials are supplied by release operators.

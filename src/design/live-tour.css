@@ -1,0 +1,85 @@
+:root { --guide-halo:#e4f5eb; }
+[data-theme="dark"] { --guide-halo:#224332; }
+
+.live-tour {
+  --tour-ring:#58e8ac;
+  position:fixed;
+  inset:0;
+  z-index:30;
+  pointer-events:none;
+}
+.live-spotlight {
+  position:fixed;
+  border-radius:9px;
+  outline:2px solid var(--tour-ring);
+  box-shadow:0 0 0 100vmax rgb(5 22 18 / 52%);
+}
+.live-pointer {
+  position:fixed;
+  display:grid;
+  color:var(--tour-ring);
+  filter:drop-shadow(0 1px 2px #07392d);
+}
+.live-card {
+  position:fixed;
+  width:min(358px,calc(100vw - 24px));
+  max-height:calc(100vh - 24px);
+  overflow:auto;
+  pointer-events:auto;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--surface);
+  color:var(--ink);
+  box-shadow:0 14px 46px rgb(4 24 17 / 34%);
+}
+.live-card-header {
+  position:relative;
+  display:grid;
+  grid-template-columns:54px minmax(0,1fr) auto;
+  align-items:center;
+  gap:9px;
+  padding:8px 12px 9px;
+  background:var(--guide-halo);
+}
+.live-card-header::after {
+  content:"";
+  position:absolute;
+  inset-inline-start:0;
+  bottom:0;
+  width:calc(100% * var(--tour-progress));
+  height:3px;
+  background:#22946a;
+}
+.live-card-header img { width:54px; height:51px; object-fit:contain; }
+.live-card-header strong,.live-card-header span { display:block; }
+.live-card-header span { font-size:.78rem; color:var(--second); }
+.live-card-body { padding:13px 15px 10px; }
+.live-card-body h2 { margin-bottom:6px; font-size:1.16rem; line-height:1.28; }
+.live-card-body p { margin:0; font-size:.9rem; line-height:1.64; }
+.live-card-body button { margin-top:8px; }
+.live-card-body .live-prerequisite {
+  margin-top:9px;
+  padding:7px 9px;
+  border-inline-start:3px solid #22946a;
+  background:var(--soft);
+  color:var(--second);
+  font-size:.82rem;
+}
+.live-card-controls { display:grid; gap:7px; padding:1px 13px 11px; }
+.live-card-controls select { width:100%; min-width:0; font-size:.79rem; min-height:32px; }
+.live-card-nav,.live-card-nav > div { display:flex; align-items:center; gap:6px; }
+.live-card-nav { justify-content:space-between; }
+.live-card-nav button { font-size:.8rem; }
+.tour-form-tip {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0;
+  padding:7px 9px;
+  border-inline-start:3px solid #22946a;
+  background:var(--guide-halo);
+  border-radius:7px;
+  font-size:.86rem;
+}
+.tour-form-tip img { flex:none; object-fit:contain; }
+.tour-form-target { outline:2px solid #22946a; outline-offset:2px; }

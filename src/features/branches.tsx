@@ -20,7 +20,7 @@ export function Branches({ path, marker, advanced, busy, ask, run, inspect }: {
   }, [path, marker]);
   return <div className="page stack">
     <div className="page-intro heading-action"><div><h1>{t('branches')}</h1><p>{l('Work on a separate branch and combine your changes when ready.', 'روی شاخه‌ای جدا کار کنید و هر زمان آماده بودید تغییرات را ترکیب کنید.')}</p></div>
-      <button className="primary" disabled={busy} onClick={() => ask({ kind: 'branch', title: l('Create work path', 'ساخت مسیر کار'),
+      <button data-tour="create-branch" className="primary" disabled={busy} onClick={() => ask({ kind: 'branch', title: l('Create work path', 'ساخت مسیر کار'),
         detail: l('Create a branch from the current version or choose another starting point.', 'شاخه‌ای از نسخهٔ فعلی بسازید یا نقطهٔ شروع دیگری انتخاب کنید.'),
         inputs: [
           { key: 'a', label: l('New work path name', 'نام مسیر کار جدید') },
@@ -36,7 +36,7 @@ export function Branches({ path, marker, advanced, busy, ask, run, inspect }: {
         return <div className="branch-row" key={ref}>
           <GitBranch size={19}/><div className="branch-name"><strong dir="ltr">{name}</strong><small dir="ltr">{oid?.slice(0, 8)}{upstream && ` · ${upstream}`}</small></div>
           {current === '*' ? <span className="pill">{l('Current', 'فعلی')}</span> : local ?
-            <button disabled={busy} onClick={() => void run({ kind: 'switch', a: name }, l('Switch work path', 'تغییر مسیر کار'), l(`Switch the working folder to ${name}.`, `پوشهٔ کاری به ${name} تغییر می‌کند.`))}>{l('Switch', 'تغییر')}</button> :
+            <button data-tour="switch-branch" disabled={busy} onClick={() => void run({ kind: 'switch', a: name }, l('Switch work path', 'تغییر مسیر کار'), l(`Switch the working folder to ${name}.`, `پوشهٔ کاری به ${name} تغییر می‌کند.`))}>{l('Switch', 'تغییر')}</button> :
             <button disabled={busy} onClick={() => ask({ kind: 'track', title: l('Track online work path', 'ردیابی مسیر کار آنلاین'), values: { b: ref }, inputs: [{ key: 'a', label: l('Local name', 'نام محلی'), default: name.split('/').slice(1).join('/') }] })}>{l('Track', 'ردیابی')}</button>}
           {advanced && <details className="item-options"><summary>{l('Options', 'گزینه‌ها')}</summary>
             <div className="inline">

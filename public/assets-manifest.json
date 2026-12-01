@@ -25,6 +25,29 @@
       "file": "Lucide icons",
       "origin": "lucide-react",
       "license": "ISC"
+    },
+    {
+      "file": "tour/*.webp",
+      "origin": "OpenAI ImageGen, illustrated from the existing DeKo mascot",
+      "usage": "Six local bilingual onboarding illustrations",
+      "prompt": "An aligned 3 by 2 transparent sprite sheet matching the original charcoal branching DeKo mascot on a white porcelain stand. Show six vignettes with a star, folder, documents, saved-version stack, branching tracks, and cloud upload. Restrained charcoal, white and blue. No labels or visible grid."
+    },
+    {
+      "file": "deku/hero.webp, deku/portrait.webp",
+      "origin": "OpenAI ImageGen fan illustration of Izuku Midoriya (Deku) from My Hero Academia",
+      "usage": "Welcome and branding",
+      "prompt": "New original fan illustration of Izuku Midoriya, the green-haired teenage hero Deku from My Hero Academia, as a patient digital study guide. Recognizable fluffy dark green spiky hair, green eyes, three freckles on each cheek, warm sincere smile, canonical forest-green and deep teal costume with white arm guards and silver neck guard, red accents, helmet off. A calm half-body standing pose with one hand indicating an open notebook held in the other, friendly educational context. Crisp premium anime cel shading, confident original composition, expressive eyes, no other characters, no text, no logo, no copied shot. Isolated on fully transparent canvas, full spiky hair and torso visible with good padding, asset intended for a desktop app welcome card. Soft emerald highlights."
+    },
+    {
+      "file": "deku/{welcome,folder,changes,save,paths,online}.webp",
+      "origin": "OpenAI ImageGen fan illustration of Izuku Midoriya (Deku) from My Hero Academia",
+      "usage": "Original tutorial scenes",
+      "prompt": "Create a SINGLE landscape sprite sheet, EXACTLY 3 columns by 2 rows, each cell its own uncropped transparent illustration, no visible grid. Original fan art of Izuku Midoriya (Deku) from My Hero Academia in all six cells. Consistent recognizable fluffy dark green spiky hair, green eyes, facial freckles, white arm guards, teal/forest-green costume and silver neck guard, helmet off so his warm face is visible. Colorful polished anime cel shading, friendly healthy boy in a nonviolent educational context. Spacious cell margins; each silhouette and one prop entirely in its own cell. Top-left: smiling, one open hand raised to welcome. Top-middle: holding a pale green file folder with both hands. Top-right: inspecting two separate A4 pages with colored horizontal marks. Bottom-left: proudly presenting a small stack of three colored notebooks. Bottom-middle: pointing at two simple branching lines with nodes on a little translucent display. Bottom-right: smiling beside a small cloud with a simple upload icon. No text, letters, brand logo, extra characters, sword, flames, injuries, fake transparency squares or visible grid. Fully transparent alpha background. Consistent waist-up medium framing, facing camera or 3/4, all six poses unique."
+    },
+    {
+      "file": "src-tauri/icons/deku.png, src-tauri/icons/deku.ico",
+      "origin": "Crops of deku portrait used for the app icon",
+      "usage": "Desktop icon"
     }
   ]
 }

@@ -9,8 +9,8 @@ import type { Inspect, Perform } from './changes';
 type HostedItem = { title?: string; full_name?: string; name?: string; body?: string; html_url?: string; clone_url?: string; state?: string };
 type HostedMode = 'create' | 'pulls' | 'createPull' | 'releases' | 'list';
 
-export function Online({ path, status, marker, advanced, busy, ask, run, inspect }: {
-  path: string; status: Status; marker: number; advanced: boolean; busy: boolean; ask: (form: Form) => void; run: Perform; inspect: Inspect;
+export function Online({ path, status, marker, advanced, busy, ask, run, inspect, connected, signIn }: {
+  connected: boolean; signIn: () => void; path: string; status: Status; marker: number; advanced: boolean; busy: boolean; ask: (form: Form) => void; run: Perform; inspect: Inspect;
 }) {
   const { l, t } = useLanguage();
   const [rows, setRows] = useState<{ name: string; fetch?: string; push?: string }[]>([]);
@@ -34,7 +34,7 @@ export function Online({ path, status, marker, advanced, busy, ask, run, inspect
   }, [path, marker]);
   return <div className="page stack">
     <div className="page-intro heading-action"><div><h1>{t('online')}</h1><p>{l('Connect another repository to exchange saved versions.', 'برای تبادل نسخه‌های ذخیره‌شده، مخزن دیگری متصل کنید.')}</p></div>
-      <button className="primary" disabled={busy} onClick={() => ask({ kind: 'addRemote', title: l('Add an online copy', 'افزودن نسخهٔ آنلاین'),
+      <button data-tour="add-remote" className="primary" disabled={busy} onClick={() => ask({ kind: 'addRemote', title: l('Add an online copy', 'افزودن نسخهٔ آنلاین'),
         detail: l('Save this address for future transfers.', 'این نشانی برای انتقال‌های آینده ذخیره می‌شود.'),
         inputs: [{ key: 'a', label: l('Connection name', 'نام اتصال'), default: 'origin' }, { key: 'b', label: l('HTTPS or SSH address', 'نشانی HTTPS یا SSH') }]
       })}><Plus size={17}/>{l('Add online copy', 'افزودن نسخهٔ آنلاین')}</button>
@@ -50,13 +50,13 @@ export function Online({ path, status, marker, advanced, busy, ask, run, inspect
     {rows.map(remote => <section className="panel remote-card stack" key={remote.name}>
       <div><h2>{remote.name}</h2><small dir="ltr">{remote.fetch}</small>{remote.push !== remote.fetch && <small dir="ltr">{remote.push}</small>}</div>
       <div className="inline">
-        <button disabled={busy} onClick={() => void run({ kind: 'fetch', a: remote.name }, l('Check for online updates', 'بررسی به‌روزرسانی آنلاین'), l('Download online references and versions. Your working files stay as they are.', 'مرجع‌ها و نسخه‌های آنلاین دریافت می‌شوند. فایل‌های کاری دست‌نخورده می‌مانند.'))}>{l('Check for updates', 'بررسی به‌روزرسانی')}</button>
-        <button disabled={busy || !status.branch} onClick={() => ask({ kind: 'pull', title: l('Bring in online changes', 'دریافت تغییرات آنلاین'), values: { a: remote.name },
+        <button data-tour="fetch-remote" disabled={busy} onClick={() => void run({ kind: 'fetch', a: remote.name }, l('Check for online updates', 'بررسی به‌روزرسانی آنلاین'), l('Download online references and versions. Your working files stay as they are.', 'مرجع‌ها و نسخه‌های آنلاین دریافت می‌شوند. فایل‌های کاری دست‌نخورده می‌مانند.'))}>{l('Check for updates', 'بررسی به‌روزرسانی')}</button>
+        <button data-tour="pull-remote" disabled={busy || !status.branch} onClick={() => ask({ kind: 'pull', title: l('Bring in online changes', 'دریافت تغییرات آنلاین'), values: { a: remote.name },
           detail: l('Download and integrate only if the current branch can move forward directly.', 'تغییرات فقط اگر شاخهٔ فعلی بتواند مستقیماً جلو برود دریافت و اعمال می‌شوند.'),
           inputs: [{ key: 'b', label: l('Online work path', 'مسیر کار آنلاین'), default: status.upstream?.startsWith(remote.name + '/') ? status.upstream.slice(remote.name.length + 1) : status.branch ?? '' }]
         })}>{l('Bring in changes', 'دریافت تغییرات')}</button>
-        <button disabled={busy || !status.branch || !status.oid} onClick={() => void inspect({ kind: 'outgoing', a: remote.name }, l('Versions to send', 'نسخه‌های آمادهٔ ارسال'))}>{l('Preview outgoing', 'پیش‌نمایش ارسال')}</button>
-        <button className="primary" disabled={busy || !status.branch || !status.oid} onClick={() => void run({ kind: 'push', a: remote.name, checked: !status.upstream },
+        <button data-tour="preview-outgoing" disabled={busy || !status.branch || !status.oid} onClick={() => void inspect({ kind: 'outgoing', a: remote.name }, l('Versions to send', 'نسخه‌های آمادهٔ ارسال'))}>{l('Preview outgoing', 'پیش‌نمایش ارسال')}</button>
+        <button data-tour="push-remote" className="primary" disabled={busy || !status.branch || !status.oid} onClick={() => void run({ kind: 'push', a: remote.name, checked: !status.upstream },
           l('Send versions online', 'ارسال نسخه‌ها به آنلاین'), l(`Upload ${status.branch} to ${remote.name} (${remote.push ?? remote.fetch ?? ''}). Visibility follows your remote settings.`,
             `${status.branch} به ${remote.name} (${remote.push ?? remote.fetch ?? ''}) ارسال می‌شود. دسترسی طبق تنظیمات مقصد است.`))}>{l('Send online', 'ارسال آنلاین')}</button>
       </div>
@@ -75,13 +75,16 @@ export function Online({ path, status, marker, advanced, busy, ask, run, inspect
         </div>
       </details>}
     </section>)}
-    <section className="panel remote-card stack"><h2>GitHub</h2><div className="inline">
+    <section className="panel remote-card stack"><h2>GitHub</h2>{!connected ? <>
+      <p>{l('Connect your account to work with your GitHub projects here.', 'حسابتان را وصل کنید تا از همین‌جا با پروژه‌های گیت‌هاب کار کنید.')}</p>
+      <div><button className="primary" onClick={signIn}>{l('Sign in to GitHub', 'ورود به گیت‌هاب')}</button></div>
+    </> : <div className="inline">
       <button onClick={() => setHosted('list')}>{l('My repositories', 'مخزن‌های من')}</button>
       <button onClick={() => setHosted('create')}>{l('Create hosted repository', 'ساخت مخزن میزبانی‌شده')}</button>
       <button onClick={() => setHosted('pulls')}>{l('View pull requests', 'نمایش درخواست‌های ادغام')}</button>
       <button onClick={() => setHosted('createPull')}>{l('Open pull request', 'ساخت درخواست ادغام')}</button>
       <button onClick={() => setHosted('releases')}>{l('View releases', 'نمایش انتشارها')}</button>
-    </div></section>
+    </div>}</section>
     {hosted && <Hosted mode={hosted} close={() => setHosted(undefined)}/>}
   </div>;
 }

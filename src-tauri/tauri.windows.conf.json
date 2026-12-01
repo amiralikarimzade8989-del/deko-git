@@ -1,0 +1,8 @@
+{
+  "bundle": {
+    "resources": {
+      "vendor/github-cli/gh.exe": "github-cli/gh.exe",
+      "vendor/github-cli/LICENSE.txt": "github-cli/LICENSE.txt"
+    }
+  }
+}

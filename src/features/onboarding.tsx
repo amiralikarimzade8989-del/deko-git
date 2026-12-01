@@ -1,87 +1,91 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, GitBranch, GitFork } from 'lucide-react';
+import { ExternalLink, GitFork } from 'lucide-react';
 import { call, failure, type Account } from '../api';
-import { Field, Message, Modal } from '../components/ui';
+import { Message, Modal } from '../components/ui';
+import { DekuImage } from '../components/deku';
 import { useLanguage } from '../i18n';
+import { TourFormTip } from './live-tour';
 
-export function Onboarding({ git, onClose, onDone }: { git: string; onClose: () => void; onDone: (account: Account) => Promise<void> }) {
+type SignIn = { state: 'starting' } | { state: 'code'; code: string } | { state: 'connected'; account: Account };
+
+export function Onboarding({ guided, git, onClose, onDone }: { guided?: boolean; git: string; onClose: () => void; onDone: (account: Account) => Promise<void> }) {
   const { l, t } = useLanguage();
-  const [client, setClient] = useState('');
-  const [installerResult, setInstallerResult] = useState('');
-  const [code, setCode] = useState<{ code: string; interval: number }>();
-  const [account, setAccount] = useState<Account>();
-  const [step, setStep] = useState(0);
-  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [issue, setIssue] = useState<{ code: string; message: string }>();
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const tour = [
-    [l('Open a project', 'یک پروژه باز کنید'), l('Choose a real Git folder or create a new one. Each project opens in its own tab.', 'یک پوشهٔ گیت انتخاب کنید یا پروژه‌ای بسازید. هر پروژه زبانهٔ خودش را دارد.')],
-    [l('Save a version', 'یک نسخه ذخیره کنید'), l('Choose the changes to include and write a short summary. Your version is saved on this computer.', 'تغییرات را انتخاب کنید و توضیح کوتاهی بنویسید. نسخه روی همین رایانه ذخیره می‌شود.')],
-    [l('Try a work path', 'یک مسیر کار بسازید'), l('A branch lets you work on a separate path and combine your work later.', 'شاخه مسیر جداگانه‌ای برای کار می‌سازد که بعداً می‌توانید با مسیر اصلی ترکیب کنید.')],
-    [l('Share your work', 'کار خود را به اشتراک بگذارید'), l('An online copy is a separate repository. Check for updates before sending local versions.', 'نسخهٔ آنلاین یک مخزن جداست. پیش از ارسال نسخه‌های محلی، به‌روزرسانی‌ها را بررسی کنید.')],
-    [l('Recover safely', 'تغییرات را بازیابی کنید'), l('Review effects before restoring a file or undoing a saved version.', 'پیش از بازیابی فایل یا برگرداندن یک نسخه، اثر آن را بررسی کنید.')],
-  ];
+  const [waiting, setWaiting] = useState(false);
+  const error = (value: unknown) => setIssue(failure(value));
+  const close = () => {
+    if (busy) return;
+    if (waiting) void call('github_cancel').catch(() => {});
+    onClose();
+  };
   useEffect(() => {
-    if (!code) return;
+    if (!waiting) return;
     let live = true;
     let timer: number;
     const poll = async () => {
       try {
-        const value = await call<Account | null>('device_poll');
+        const result = await call<SignIn>('github_poll');
         if (!live) return;
-        if (value) { setAccount(value); setCode(undefined); }
-        else timer = window.setTimeout(poll, code.interval * 1000);
-      } catch (error) {
-        if (live) { setError(failure(error).message); setCode(undefined); }
+        if (result.state === 'connected') { await onDone(result.account); return; }
+        if (result.state === 'code') setCode(result.code);
+        timer = window.setTimeout(poll, 650);
+      } catch (value) {
+        if (live) { setWaiting(false); setCode(''); setIssue(failure(value)); }
       }
     };
-    timer = window.setTimeout(poll, code.interval * 1000);
+    timer = window.setTimeout(poll, 350);
     return () => { live = false; window.clearTimeout(timer); };
-  }, [code]);
-  const close = () => { if (busy) return; void call('device_cancel').catch(() => {}); onClose(); };
-  async function signIn() {
-    setBusy(true); setError('');
-    try { setCode(await call('device_start', { clientId: client })); }
-    catch (error) { setError(failure(error).message); }
+  }, [waiting, onDone]);
+  async function connect() {
+    setBusy(true); setIssue(undefined); setMessage(''); setCode('');
+    try { await call('github_start'); setWaiting(true); }
+    catch (value) { error(value); }
     finally { setBusy(false); }
   }
-  async function finish() {
-    if (!account) return;
-    setBusy(true);
-    try { await onDone(account); }
-    catch (error) { setError(failure(error).message); }
-    finally { setBusy(false); }
+  async function openGitHub() {
+    try {
+      if (navigator.clipboard) await navigator.clipboard.writeText(code).catch(() => {});
+      await call('device_browser');
+    } catch (value) { error(value); }
   }
-  return <Modal title={l('Set up DeKo Git', 'راه‌اندازی دکو گیت')} close={close}>
+  const errorText = issue && (issue.code === 'network' ?
+    l('Could not reach GitHub. Check your internet connection and try again.', 'ارتباط با گیت‌هاب برقرار نشد. اینترنت را بررسی کنید و دوباره تلاش کنید.') :
+    issue.code === 'github_cli_missing' ?
+      l('Install GitHub CLI to enable sign-in on this computer.', 'برای فعال شدن ورود در این دستگاه، ابزار رسمی GitHub CLI را نصب کنید.') :
+      issue.code === 'expired' ?
+        l('This code expired. Sign in again for a new code.', 'مهلت این کد تمام شد. برای دریافت کد جدید دوباره وارد شوید.') :
+        l(issue.message, 'این مرحله کامل نشد. دوباره تلاش کنید یا فعلاً پنجره را ببندید.'));
+  return <Modal title={git ? l('Sign in to GitHub', 'ورود به گیت‌هاب') : l('Set up Git', 'نصب گیت')} close={close}>
     <div className="dialog-body stack">
-      {error && <Message error>{error}</Message>}
-      {installerResult && <Message>{installerResult}</Message>}
-      {account ? <>
-        <div className="tour"><img src="/mascot.webp" alt="" style={{ transform: `rotate(${(step - 2) * 5}deg)` }}/><div><small>{step + 1} / {tour.length}</small><h3>{tour[step][0]}</h3><p>{tour[step][1]}</p></div></div>
-        <div className="dialog-actions"><button disabled={step === 0} onClick={() => setStep(step - 1)}>{l('Back', 'بازگشت')}</button>
-          <button className="primary" disabled={busy} onClick={step + 1 === tour.length ? () => void finish() : () => setStep(step + 1)}>{step + 1 === tour.length ? l('Finish setup', 'پایان راه‌اندازی') : l('Next', 'بعدی')}</button></div>
-      </> : !git ? <>
-        <p>{l('Git must be installed before you can open or create projects.', 'پیش از ساخت یا باز کردن پروژه، گیت باید نصب باشد.')}</p>
+      <div className="deku-sign-in"><DekuImage scene="online" width={94} height={78}/>
+        <p>{git ? l('Want an online copy? Connect your account in the browser first.', 'نسخهٔ آنلاین می‌خواهی؟ اول حسابت را در مرورگر وصل کن.') :
+          l('We only need to set up Git once on this computer.', 'گیت را فقط یک بار روی این رایانه نصب می‌کنیم.')}</p></div>
+      {errorText && <Message error>{errorText}</Message>}
+      {message && <Message>{message}</Message>}
+      {!git ? <>
+        <p>{l('Install Git once to open and save projects on this computer.', 'برای باز کردن و ذخیرهٔ پروژه‌ها روی این رایانه، یک‌بار گیت را نصب کنید.')}</p>
         <button className="primary" disabled={busy} onClick={() => {
-          if (!window.confirm(l('Install Git through your operating system’s package manager?', 'گیت با مدیر بستهٔ سیستم‌عامل نصب شود؟'))) return;
-          setBusy(true); setError(''); setInstallerResult('');
-          void call<string>('install_git', { confirmed: true }).then(setInstallerResult).catch(e => setError(failure(e).message)).finally(() => setBusy(false));
+          if (!window.confirm(l('Install Git now?', 'گیت نصب شود؟'))) return;
+          setBusy(true); setIssue(undefined);
+          void call('install_git', { confirmed: true }).then(() => setMessage(l('Git is ready. Close and reopen DeKo Git.', 'گیت آماده است. دکو گیت را ببندید و دوباره باز کنید.'))).catch(error).finally(() => setBusy(false));
         }}>{busy ? t('working') : l('Install Git', 'نصب گیت')}</button>
-        <button onClick={() => void call('open_help', { page: 'git' }).catch(e => setError(failure(e).message))}><ExternalLink size={16}/>{l('Open official Git downloads', 'باز کردن صفحهٔ رسمی دریافت گیت')}</button>
+        <button onClick={() => void call('open_help', { page: 'git' }).catch(error)}>{l('Open official Git downloads', 'دانلود گیت از سایت رسمی')}</button>
       </> : code ? <>
-        <p>{l('Enter this code on GitHub, then return here. DeKo Git does not need your password.', 'کد را در گیت‌هاب وارد کنید و به این پنجره برگردید. دکو گیت به رمز عبور شما نیاز ندارد.')}</p>
-        <output className="device-code" dir="ltr">{code.code}</output>
-        <button className="primary" onClick={() => void call('device_browser').catch(e => setError(failure(e).message))}><ExternalLink size={16}/>{l('Open GitHub device page', 'باز کردن صفحهٔ تأیید دستگاه')}</button>
-        <button onClick={() => { void call('device_cancel'); setCode(undefined); }}>{t('cancel')}</button>
+        <p>{l('Open GitHub, paste this one-time code, then confirm access. This window will update automatically.', 'گیت‌هاب را باز کنید، این کد یک‌بارمصرف را وارد کنید و دسترسی را تأیید کنید. این پنجره خودکار به‌روز می‌شود.')}</p>
+        <output className="device-code" aria-label={l('One-time code', 'کد یک‌بارمصرف')} dir="ltr">{code}</output>
+        <button className={guided ? 'primary tour-form-target' : 'primary'} onClick={() => void openGitHub()}><ExternalLink size={16}/>{l('Copy code and open GitHub', 'کپی کد و باز کردن گیت‌هاب')}</button>
+        {guided && <TourFormTip scene="online">{l('Use the green-outlined button directly above this tip to copy the code and open your browser.', 'دکمهٔ کادردار درست بالای این نکته را بزن تا کد کپی شود و مرورگر باز شود.')}</TourFormTip>}
+        <p className="muted" role="status">{l('Waiting for your confirmation on GitHub…', 'در انتظار تأیید شما در گیت‌هاب…')}</p>
       </> : <>
-        <div className="pill"><GitBranch size={14}/><span dir="ltr">{git}</span></div>
-        <p>{l('Sign in through GitHub. Repository access allows the selected account to list, create and manage repositories through GitHub. Local work is available offline after setup.', 'از طریق گیت‌هاب وارد شوید. دسترسی به مخزن‌ها برای نمایش، ساخت و مدیریت مخزن‌های حساب انتخاب‌شده استفاده می‌شود. پس از راه‌اندازی، کار محلی آفلاین در دسترس است.')}</p>
-        <button className="primary" disabled={busy} onClick={() => void signIn()}><GitFork size={18}/>{l('Get GitHub sign-in code', 'دریافت کد ورود گیت‌هاب')}</button>
-        <details open={error && !client ? true : undefined}><summary>{l('OAuth configuration', 'پیکربندی OAuth')}</summary>
-          <Field label={l('OAuth Client ID (if required)', 'شناسهٔ برنامهٔ OAuth (در صورت نیاز)')}><input dir="ltr" value={client} onChange={e => setClient(e.target.value)} /></Field>
-          <p className="muted">{l('Use an OAuth application with Device Flow enabled. A client secret is never required.', 'از برنامهٔ OAuth با جریان دستگاه فعال استفاده کنید. نیازی به کلید محرمانه نیست.')}</p>
-          <button onClick={() => void call('open_help', { page: 'oauth' }).catch(e => setError(failure(e).message))}>{l('GitHub developer settings', 'تنظیمات توسعه‌دهندهٔ گیت‌هاب')}</button>
-        </details>
+        <p>{l('Connect your account to open and upload projects on GitHub. The official GitHub CLI connects your account. Enter your password on GitHub in your browser.', 'حساب خود را وصل کنید تا بتوانید پروژه‌ها را از گیت‌هاب باز کنید یا به آن بفرستید. اتصال از طریق ابزار رسمی گیت‌هاب انجام می‌شود و رمز عبور را فقط در سایت گیت‌هاب وارد می‌کنید.')}</p>
+        {guided && <TourFormTip scene="online">{l('Click the outlined button below to request your one-time code.', 'برای گرفتن کد یک‌بارمصرف، دکمهٔ کادردار پایین همین توضیح را بزن.')}</TourFormTip>}
+        <button className={guided ? 'primary tour-form-target' : 'primary'} disabled={busy || waiting} onClick={() => void connect()}><GitFork size={18}/>{waiting ? l('Requesting a code…', 'در حال دریافت کد…') : l('Continue with GitHub', 'ادامه با گیت‌هاب')}</button>
+        {issue?.code === 'github_cli_missing' && <button onClick={() => void call('open_help', { page: 'github-cli' }).catch(error)}>{l('Open official GitHub CLI downloads', 'دانلود ابزار رسمی GitHub CLI')}</button>}
       </>}
+      <div className="dialog-actions"><button disabled={busy} onClick={close}>{git ? l('Work locally for now', 'فعلاً روی همین رایانه کار می‌کنم') : t('close')}</button></div>
     </div>
   </Modal>;
 }

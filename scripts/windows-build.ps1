@@ -9,5 +9,6 @@ if (-not $vc -or -not (Test-Path (Join-Path $sdk "Lib/$SdkVersion"))) { throw 'I
 $env:Path = "$env:USERPROFILE/.cargo/bin;$($vc.FullName)/bin/Hostx64/x64;$sdk/bin/$SdkVersion/x64;$env:Path"
 $env:LIB = "$($vc.FullName)/lib/x64;$sdk/Lib/$SdkVersion/ucrt/x64;$sdk/Lib/$SdkVersion/um/x64"
 $env:INCLUDE = "$($vc.FullName)/include;$sdk/Include/$SdkVersion/ucrt;$sdk/Include/$SdkVersion/shared;$sdk/Include/$SdkVersion/um"
+& "$PSScriptRoot/prepare-github-cli.ps1"
 npm.cmd run tauri -- build --bundles nsis -- --locked
 exit $LASTEXITCODE

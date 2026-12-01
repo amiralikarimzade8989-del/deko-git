@@ -16,6 +16,7 @@ const run = spawn(executable, [], { windowsHide: true, stdio: ['ignore', 'ignore
   ...process.env,
   WEBVIEW2_USER_DATA_FOLDER: profile,
   DEKO_WORKSPACE_DATA_DIR: join(root, 'app-data'),
+  GH_CONFIG_DIR: join(root, 'github-cli'),
   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
 } });
 let browser;
@@ -31,6 +32,18 @@ try {
   const [context] = browser.contexts();
   if (!context) throw Error('WebView2 returned no browser context.');
   const page = context.pages()[0] ?? await context.waitForEvent('page', { timeout: 15_000 });
+  const tour = page.getByRole('dialog', { name: 'Interactive tour with Deku' });
+  await tour.getByRole('heading', { name: 'Choose a folder', exact: true }).waitFor({ timeout: 15_000 });
+  await page.locator('[data-tour-active="choose-folder"]').waitFor();
+  await tour.locator('img[src="/deku/folder.webp"]').evaluate(image => image.decode());
+  await tour.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.locator('[data-tour-active="create-project"]').waitFor();
+  await page.getByRole('button', { name: /Create project/ }).click();
+  await page.getByRole('dialog', { name: 'Create project', exact: true }).locator('.tour-form-target').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-tour-active="create-project"]').waitFor();
+  await tour.getByRole('button', { name: 'Later', exact: true }).click();
+  await page.waitForFunction(async () => (await window.__TAURI_INTERNALS__.invoke('profile')).settings.welcomeTour === 'deku-live-tour-v1');
   await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor({ timeout: 15_000 });
   await page.getByText('Git detected', { exact: true }).waitFor({ timeout: 15_000 });
   git(['init', '-b', 'main', '--template=']);
@@ -58,7 +71,48 @@ try {
     if (now.branch !== 'draft' || now.files.length) throw Error(JSON.stringify(now));
   }, path);
   if (git(['log','-1','--format=%s']) !== 'Save version') throw Error('Commit did not reach the real repository.');
+  writeFileSync(join(repo, '-نسخه.txt'), 'DeKo smoke test with a new edit\n');
+  await page.reload();
+  await page.getByRole('button', { name: /پروژه sample/ }).click();
+  await page.locator('[data-tour="version-name"]').waitFor();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await page.getByRole('button', { name: 'Take the tour', exact: true }).click();
+  const stepSelector = tour.getByRole('combobox', { name: 'Jump to a tour step' });
+  for (const [title, target] of [
+    ['Inspect a changed file', 'changed-file'],
+    ['Choose files for this version', 'choose-change'],
+    ['Name this version', 'version-name'],
+    ['Save a version', 'save-version'],
+    ['Read a version’s details', 'saved-version'],
+    ['Make a separate work path', 'create-branch'],
+  ]) {
+    const option = await stepSelector.locator('option').filter({ hasText: title }).getAttribute('value');
+    await stepSelector.selectOption(option);
+    const highlighted = page.locator(`[data-tour-active="${target}"]`);
+    await highlighted.waitFor();
+    const a = await highlighted.boundingBox();
+    const b = await page.locator(`[data-tour="${target}"]`).first().boundingBox();
+    if (!a || !b || Math.abs(b.x - a.x - 5) > 1 || Math.abs(b.y - a.y - 5) > 1) {
+      throw Error(`The tour did not point at the real ${target} control.`);
+    }
+  }
+  await tour.getByRole('button', { name: 'Later', exact: true }).click();
   console.log('Windows WebView2 and real Git IPC smoke passed.');
+  if (process.env.DEKO_SMOKE_GITHUB === '1') {
+    await page.evaluate(async () => {
+      const ipc = window.__TAURI_INTERNALS__.invoke;
+      await ipc('github_start');
+      try {
+        for (let attempt = 0; attempt < 30; attempt++) {
+          const progress = await ipc('github_poll');
+          if (progress.state === 'code' && /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(progress.code)) return;
+          await new Promise(resolve => setTimeout(resolve, 500));
+        }
+        throw Error('GitHub did not return a device code.');
+      } finally { await ipc('github_cancel'); }
+    });
+    console.log('GitHub returned a device code and sign-in was cancelled without connecting an account.');
+  }
 } finally {
   await browser?.close().catch(() => {});
   run.kill();

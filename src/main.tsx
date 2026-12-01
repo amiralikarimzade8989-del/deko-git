@@ -3,6 +3,8 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/vazirmatn';
 import './i18n';
 import './design/styles.css';
+import './design/learning.css';
+import './design/live-tour.css';
 import { App } from './App';
 
 document.documentElement.dataset.theme = localStorage.getItem('deko-theme') ?? 'system';

@@ -8,3 +8,5 @@ test-results/
 *.local
 
 *.tsbuildinfo
+src-tauri/vendor/
+.vercel/
