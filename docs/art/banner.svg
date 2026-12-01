@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="225" viewBox="0 0 900 225" role="img" aria-labelledby="name">
+<title id="name">DeKo Git desktop workspace</title>
+<defs><linearGradient id="mint"><stop stop-color="#102e23"/><stop offset="1" stop-color="#1b543d"/></linearGradient></defs>
+<rect width="900" height="225" rx="22" fill="url(#mint)"/>
+<path d="M651 35v108c0 25 19 45 45 45h165M651 83c0 24 20 43 44 43h112c24 0 43-19 43-43V36M602 36v77c0 25 20 44 44 44h125" stroke="#76e2ab" stroke-width="3" fill="none"/>
+<g fill="#c7f7dc" stroke="#185740" stroke-width="3"><circle cx="602" cy="36" r="8"/><circle cx="651" cy="35" r="9"/><circle cx="850" cy="36" r="9"/><circle cx="807" cy="126" r="8"/><circle cx="771" cy="157" r="8"/><circle cx="860" cy="188" r="9"/></g>
+<g fill="#f3fff7" font-family="system-ui, sans-serif"><text x="50" y="106" font-size="66" font-weight="750">DeKo Git</text><text x="53" y="151" font-size="20" fill="#bcead3">Open a folder. Review edits. Save a version.</text></g>
+</svg>

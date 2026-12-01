@@ -1,44 +1,76 @@
-# DeKo Git
+<div align="center">
 
-DeKo Git is a free, open-source desktop workspace for real Git repositories. The application runs locally and supports English and Persian. It uses your installed Git for versions, work paths, changes, and remotes.
+<img src="docs/art/banner.svg" alt="DeKo Git. Open a folder, review edits, save a version." width="900">
 
-## Install and start
+[![Windows x64](docs/art/windows-badge.svg)](https://github.com/amiralikarimzade8989-del/deko-git/releases/latest)
+[![English and Persian](docs/art/languages-badge.svg)](#راهنمای-فارسی)
+[![MIT license](docs/art/license-badge.svg)](LICENSE)
 
-On first launch, **Tour with DeKo** shows how to open a folder, save versions, use work paths, and connect GitHub. The tour and 26 searchable lessons can be opened again from **Guide**. Each lesson identifies the exact screen, gives a worked example, describes the expected result, and explains what to check if an action fails. Tips beside each workspace screen open the relevant lesson.
+A bilingual desktop client for Git, with a guide that points to the right button.
 
-The app includes newly generated fan illustrations of Izuku Midoriya (Deku), a character from *My Hero Academia*. DeKo Git is an independent Git client. Artwork prompts and provenance are in [the asset manifest](public/assets-manifest.json).
+[Download the Windows installer](https://github.com/amiralikarimzade8989-del/deko-git/releases/download/v0.1.4/DeKo-Git-0.1.4-windows-x64-setup.exe) · [Release notes](CHANGELOG.md) · [فارسی](#راهنمای-فارسی)
 
-- Windows x64. Run the NSIS installer and start **DeKo Git** from the Start menu. Microsoft Edge WebView2 and Git are required.
-- Linux x64. Build the Debian package or AppImage using the instructions below. Use a distribution with WebKitGTK 4.1 and a desktop Secret Service for GitHub sign-in.
-- Choose a folder to start working locally. GitHub sign-in is optional for local work. The Windows installer includes a verified copy of the official GitHub CLI for the device-code flow. On Linux, make the official GitHub CLI available as `gh`. Enter the one-time code in your browser and return to DeKo Git. No OAuth Client ID is needed.
-- Open or create a folder. Review trust for existing repositories, select changes, enter a summary, and choose **Save version**. Open **Online copies** to manage transfers. Local work is available offline.
+</div>
+
+## What you can do
+
+| | Feature | How it helps |
+| --- | --- | --- |
+| ![](docs/art/workspace.svg) | **Open a project** | Open a Git folder, start tracking an existing folder, or clone a repository. |
+| ![](docs/art/changes.svg) | **Review and save** | Compare edits, select files or individual sections, then save them with a name. |
+| ![](docs/art/history.svg) | **Browse versions** | Search your saved versions or see where branches meet in the history graph. |
+| ![](docs/art/branches.svg) | **Work on a branch** | Try an idea on a separate work path, then review and combine the changes. |
+| ![](docs/art/online.svg) | **Share online** | Use GitHub device sign-in, preview outgoing versions, and send them to a remote when ready. |
+| ![](docs/art/tour.svg) | **Learn with Deku** | Follow a 26-step interactive tour and look up detailed examples in the searchable Guide. |
+
+## Get started
+
+1. Download the Windows x64 installer from [GitHub Releases](https://github.com/amiralikarimzade8989-del/deko-git/releases/latest). Git and Microsoft Edge WebView2 are required.
+2. Run the installer and open **DeKo Git** from the Start menu.
+3. Choose **Take the tour** on Home. Deku highlights the actual buttons for opening a project, saving versions, working on branches, and connecting GitHub.
+4. Choose **Open project** to get to work. Review the trust prompt for folders you know. You can work locally without a GitHub account or an internet connection.
+
+The Windows installer bundles the official GitHub CLI for browser-based device sign-in. On Linux, install the official `gh` CLI to use GitHub tools. The app uses the system credential store.
+
+![Interactive tour showing the Choose a folder button in DeKo Git](website/tour-en.png)
+
+## راهنمای فارسی
+
+<div dir="rtl">
+
+<strong>دکو گیت</strong> یک برنامهٔ دسکتاپ برای باز کردن پروژه، دیدن تغییرات و ذخیرهٔ نسخه با گیت است. تور زندهٔ دِکو در ۲۶ مرحله با کادر و فلش به دکمه‌های واقعی اشاره می‌کند.
+
+<ol>
+  <li><a href="https://github.com/amiralikarimzade8989-del/deko-git/releases/latest">نصاب ویندوز ۶۴ بیتی</a> را بگیرید و اجرا کنید. برنامه به Git و Microsoft Edge WebView2 نیاز دارد.</li>
+  <li>دکو گیت را از منوی Start باز کنید. اگر رابط انگلیسی است، در نوار بالا روی «فارسی» بزنید.</li>
+  <li>از صفحهٔ خانه «تور با دِکو» را بزنید. برای مرور جداگانهٔ هر موضوع، وارد «راهنما» شوید.</li>
+  <li>یک پوشهٔ پروژه باز کنید، فایل‌های دلخواه را تیک بزنید و برای نسخه نام بنویسید. اتصال گیت‌هاب برای کار محلی اختیاری است.</li>
+</ol>
+
+</div>
+
+![تور فارسی دکو گیت با فلش روی دکمهٔ انتخاب پوشه](website/tour-fa.png)
 
 ## Build
 
-Install Node.js 24, Rust stable, and Git 2.43 or later. On Windows, run `./scripts/prepare-github-cli.ps1` before building or running native Cargo tests. On Windows, use Visual Studio C++ Build Tools, Windows SDK and WebView2. On Ubuntu 24.04, install `build-essential`, `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `patchelf`, `libxdo-dev` and `libdbus-1-dev`.
+Install Node.js 24, Rust stable, and Git 2.43 or later. Windows builds require Visual Studio C++ Build Tools, the Windows SDK, and WebView2. Run `./scripts/prepare-github-cli.ps1` before building on Windows. On Ubuntu 24.04, install `build-essential`, `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `patchelf`, `libxdo-dev`, and `libdbus-1-dev`.
 
 ```sh
 npm ci
 npm run tauri -- dev
 npm run build
 npm test
-cargo test --manifest-path src-tauri/Cargo.toml --locked
 npx playwright install chromium
 npm run test:e2e
+cargo test --manifest-path src-tauri/Cargo.toml --locked --release
 ```
 
-Use `npm run tauri -- build --bundles nsis -- --locked` on Windows or `npm run tauri -- build --bundles deb,appimage -- --locked` on Linux. The bundler writes files to `src-tauri/target/release/bundle`.
+Package Windows with `npm run tauri -- build --bundles nsis -- --locked`. For Debian and AppImage builds, use `npm run tauri -- build --bundles deb,appimage -- --locked`. Find installers under `src-tauri/target/release/bundle`. Build the static bilingual website with `node scripts/website.mjs`.
 
-The optional build environment variables `DEKO_UPDATE_URL`, `DEKO_UPDATE_PUBLIC_KEY`, and `DEKO_RELEASES_URL` configure signed updates. Updater packages require the separate Tauri signing private key in a protected build environment. Build signed update artifacts with a Tauri config overlay setting `bundle.createUpdaterArtifacts` and publish the signed assets with an HTTPS update JSON. Code-signing certificates and third-party hosting are optional and may cost money.
+The optional build environment variables `DEKO_UPDATE_URL`, `DEKO_UPDATE_PUBLIC_KEY`, and `DEKO_RELEASES_URL` configure signed updates. See the [Tauri updater guide](https://v2.tauri.app/plugin/updater/) for packaging signed update assets.
 
 ## Project documents
 
-- [Architecture](docs/architecture.md)
-- [Contributing and testing](CONTRIBUTING.md)
-- [Command coverage](docs/command-matrix.md)
-- [Acceptance and limits](docs/requirements.md)
-- [Privacy](PRIVACY.md)
-- [Release notes](CHANGELOG.md)
-- [Product site](website/index.html)
+[Architecture](docs/architecture.md) · [Commands](docs/command-matrix.md) · [Acceptance and limits](docs/requirements.md) · [Contributing](CONTRIBUTING.md) · [Privacy](PRIVACY.md) · [License](LICENSE)
 
-See the [official Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), [Tauri updater guide](https://v2.tauri.app/plugin/updater/) and [GitHub Device Flow guide](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#device-flow).
+DeKo Git is an independent project. The Izuku Midoriya (Deku) illustrations are fan art. See the [asset manifest](public/assets-manifest.json) for provenance.
