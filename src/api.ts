@@ -24,6 +24,19 @@ export interface Request {
   kind: string; a?: string; b?: string; text?: string; paths?: string[]; index?: number; checked?: boolean; confirmed?: boolean;
 }
 export const git = (path: string, request: Request) => call<Reply>('git_operation', { path, request });
+export async function readGit(path: string, request: Request, signal?: AbortSignal): Promise<Reply> {
+  const deadline = Date.now() + 3000;
+  while (true) {
+    signal?.throwIfAborted();
+    try {
+      return await git(path, request);
+    } catch (error) {
+      if (failure(error).code !== 'busy' || Date.now() >= deadline) throw error;
+      await new Promise(resolve => setTimeout(resolve, 125));
+    }
+  }
+}
+
 export const basename = (path: string) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
 
 export function failure(value: unknown): { code: string; message: string } {

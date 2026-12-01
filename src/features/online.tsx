@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Cloud, Plus } from 'lucide-react';
-import { call, failure, git, type Status } from '../api';
+import { call, failure, readGit, type Status } from '../api';
 import { Field, Message, Modal } from '../components/ui';
 import type { Form } from '../components/action-form';
 import { useLanguage } from '../i18n';
@@ -17,8 +17,8 @@ export function Online({ path, status, marker, advanced, busy, ask, run, inspect
   const [error, setError] = useState('');
   const [hosted, setHosted] = useState<HostedMode>();
   useEffect(() => {
-    let live = true;
-    git(path, { kind: 'remotes' }).then(({ text }) => {
+    const controller = new AbortController();
+    readGit(path, { kind: 'remotes' }, controller.signal).then(({ text }) => {
       const map = new Map<string, { name: string; fetch?: string; push?: string }>();
       for (const row of text.split('\n')) {
         const fields = row.match(/^([^\t]+)\t(.*) \((fetch|push)\)$/);
@@ -28,9 +28,9 @@ export function Online({ path, status, marker, advanced, busy, ask, run, inspect
         if (role === 'fetch') result.fetch = url; else result.push = url;
         map.set(name, result);
       }
-      if (live) { setRows([...map.values()]); setError(''); }
-    }).catch(e => { if (live) setError(failure(e).message); });
-    return () => { live = false; };
+      if (!controller.signal.aborted) { setRows([...map.values()]); setError(''); }
+    }).catch(e => { if (!controller.signal.aborted) setError(failure(e).message); });
+    return () => { controller.abort(); };
   }, [path, marker]);
   return <div className="page stack">
     <div className="page-intro heading-action"><div><h1>{t('online')}</h1><p>{l('Connect another repository to exchange saved versions.', 'برای تبادل نسخه‌های ذخیره‌شده، مخزن دیگری متصل کنید.')}</p></div>

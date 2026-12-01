@@ -33,7 +33,7 @@ export function Settings({ profile, version, save, setup, refresh, report }: {
       <p className="muted">{l('Git transfers use your Git HTTPS credential helper or SSH setup. Provider login enables GitHub’s repository tools.', 'انتقال با گیت از ابزار اعتبار HTTPS یا تنظیمات SSH استفاده می‌کند. ورود به ارائه‌دهنده، ابزارهای مخزن گیت‌هاب را فعال می‌کند.')}</p>
     </section>
     <section className="panel settings-section"><h2><LockKeyhole size={20}/>{l('Git and privacy', 'گیت و حریم خصوصی')}</h2>
-      <p dir="ltr">{version || l('Git not detected', 'گیت یافت نشد')} · DeKo Git 0.1.4</p>
+      <p dir="ltr">{version || l('Git not detected', 'گیت یافت نشد')} · DeKo Git 0.1.5</p>
       <p>{l('DeKo Git does not collect telemetry. Account secrets are kept in the system credential store. Activity is kept on this device.', 'دکو گیت دادهٔ تله‌متری جمع نمی‌کند. رازهای حساب در مخزن امن سیستم و فعالیت‌ها روی این دستگاه نگهداری می‌شوند.')}</p>
       <p><kbd>Ctrl</kbd> + <kbd>K</kbd> {l('opens search.', 'جست‌وجو را باز می‌کند.')} <kbd>Ctrl</kbd> + <kbd>R</kbd> {l('refreshes Git status.', 'وضعیت گیت را تازه می‌کند.')}</p>
     </section>

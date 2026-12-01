@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5
+
+- Retry background Git reads after temporary repository contention so the history, changes, branches and online views can load during quick navigation.
+- Added the bilingual product site, direct Windows download and illustrated GitHub README.
+
 ## 0.1.4
 
 - Added a 26-step first-run walkthrough that points to live workspace controls in English and Persian.

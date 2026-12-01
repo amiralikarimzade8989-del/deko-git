@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Background, Controls, Handle, Position, ReactFlow, type Edge, type Node, type NodeProps } from '@xyflow/react';
 import { GitCommitHorizontal, Search } from 'lucide-react';
 import '@xyflow/react/dist/style.css';
-import { failure, git } from '../api';
+import { failure, readGit } from '../api';
 import { Message } from '../components/ui';
 import type { Form } from '../components/action-form';
 import { useLanguage } from '../i18n';
@@ -29,12 +29,12 @@ export function History({ path, revision, inspect, run, ask, advanced, openSearc
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(true);
   useEffect(() => {
-    let live = true;
+    const controller = new AbortController();
     setBusy(true); setMessage('');
-    git(path, { kind: 'history', a: term, index: offset }).then(value => {
-      if (live) setRows(parseHistory(value.text));
-    }).catch(e => { if (live) setMessage(failure(e).message); }).finally(() => { if (live) setBusy(false); });
-    return () => { live = false; };
+    readGit(path, { kind: 'history', a: term, index: offset }, controller.signal).then(value => {
+      if (!controller.signal.aborted) setRows(parseHistory(value.text));
+    }).catch(e => { if (!controller.signal.aborted) setMessage(failure(e).message); }).finally(() => { if (!controller.signal.aborted) setBusy(false); });
+    return () => { controller.abort(); };
   }, [path, revision, offset, term]);
   useEffect(() => { setSearch(openSearch); setTerm(openSearch); setOffset(0); }, [openSearch]);
   const graph = useMemo(() => {

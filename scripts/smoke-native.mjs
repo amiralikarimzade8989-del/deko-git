@@ -32,6 +32,8 @@ try {
   const [context] = browser.contexts();
   if (!context) throw Error('WebView2 returned no browser context.');
   const page = context.pages()[0] ?? await context.waitForEvent('page', { timeout: 15_000 });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
   const tour = page.getByRole('dialog', { name: 'Interactive tour with Deku' });
   await tour.getByRole('heading', { name: 'Choose a folder', exact: true }).waitFor({ timeout: 15_000 });
   await page.locator('[data-tour-active="choose-folder"]').waitFor();
@@ -89,7 +91,12 @@ try {
     const option = await stepSelector.locator('option').filter({ hasText: title }).getAttribute('value');
     await stepSelector.selectOption(option);
     const highlighted = page.locator(`[data-tour-active="${target}"]`);
-    await highlighted.waitFor();
+    try {
+      await highlighted.waitFor();
+    } catch (error) {
+      const shown = await page.locator('.main').innerText().catch(() => '');
+      throw new Error(`The ${target} highlight did not appear. Page errors: ${pageErrors.join(' | ')}\n${shown}`, { cause: error });
+    }
     const a = await highlighted.boundingBox();
     const b = await page.locator(`[data-tour="${target}"]`).first().boundingBox();
     if (!a || !b || Math.abs(b.x - a.x - 5) > 1 || Math.abs(b.y - a.y - 5) > 1) {

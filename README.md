@@ -8,7 +8,7 @@
 
 A bilingual desktop client for Git, with a guide that points to the right button.
 
-[Download the Windows installer](https://github.com/amiralikarimzade8989-del/deko-git/releases/download/v0.1.4/DeKo-Git-0.1.4-windows-x64-setup.exe) · [Release notes](CHANGELOG.md) · [فارسی](#راهنمای-فارسی)
+[Download the Windows installer](https://github.com/amiralikarimzade8989-del/deko-git/releases/download/v0.1.5/DeKo-Git-0.1.5-windows-x64-setup.exe) · [Website](https://deko-git.vercel.app/) · [سایت فارسی](https://deko-git.vercel.app/fa/) · [Release notes](CHANGELOG.md)
 
 </div>
 

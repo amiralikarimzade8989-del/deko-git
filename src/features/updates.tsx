@@ -17,7 +17,7 @@ export function Updates() {
     finally { setBusy(false); }
   }
   return <section className="panel settings-section"><h2><Download size={20}/>{l('Updates', 'به‌روزرسانی‌ها')}</h2>
-    <p>{l('Installed version: DeKo Git 0.1.4. Checks run when you request them.', 'نسخهٔ نصب‌شده: دکو گیت ۰.۱.۰. بررسی فقط به درخواست شما انجام می‌شود.')}</p>
+    <p>{l('Installed version: DeKo Git 0.1.5. Checks run when you request them.', 'نسخهٔ نصب‌شده: دکو گیت ۰.۱.۵. بررسی فقط به درخواست شما انجام می‌شود.')}</p>
     <div className="inline"><button disabled={busy} onClick={() => void perform(async () => {
       const update = await call<Update | null>('check_update');
       if (update) setFound(update);

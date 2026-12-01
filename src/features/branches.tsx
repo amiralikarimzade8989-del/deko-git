@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GitBranch, GitMerge, Plus } from 'lucide-react';
-import { failure, git } from '../api';
+import { failure, readGit } from '../api';
 import type { Form } from '../components/action-form';
 import { Message } from '../components/ui';
 import { useLanguage } from '../i18n';
@@ -13,10 +13,10 @@ export function Branches({ path, marker, advanced, busy, ask, run, inspect }: {
   const [rows, setRows] = useState<string[][]>([]);
   const [error, setError] = useState('');
   useEffect(() => {
-    let live = true;
-    git(path, { kind: 'refs' }).then(value => { if (live) { setRows(value.text.trimEnd().split('\n').filter(Boolean).map(row => row.split('\t'))); setError(''); } })
-      .catch(e => { if (live) setError(failure(e).message); });
-    return () => { live = false; };
+    const controller = new AbortController();
+    readGit(path, { kind: 'refs' }, controller.signal).then(value => { if (!controller.signal.aborted) { setRows(value.text.trimEnd().split('\n').filter(Boolean).map(row => row.split('\t'))); setError(''); } })
+      .catch(e => { if (!controller.signal.aborted) setError(failure(e).message); });
+    return () => { controller.abort(); };
   }, [path, marker]);
   return <div className="page stack">
     <div className="page-intro heading-action"><div><h1>{t('branches')}</h1><p>{l('Work on a separate branch and combine your changes when ready.', 'روی شاخه‌ای جدا کار کنید و هر زمان آماده بودید تغییرات را ترکیب کنید.')}</p></div>

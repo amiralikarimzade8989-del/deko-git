@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { CheckCircle2, CircleAlert, File, FileDiff, GitCommitHorizontal, Layers, Plus } from 'lucide-react';
-import { basename, failure, git, type Change, type Reply, type Request, type Status } from '../api';
+import { basename, failure, readGit, type Change, type Reply, type Request, type Status } from '../api';
 import { Field, Message } from '../components/ui';
 import { useLanguage } from '../i18n';
 
@@ -33,16 +33,16 @@ export function Changes({ path, status, run, inspect, busy, dark, advanced, iden
 
   useEffect(() => {
     if (!active || busy) return;
-    let live = true;
+    const controller = new AbortController();
     setImage('');
-    git(path, { kind: active.conflict ? 'conflict' : 'diff', a: active.path, checked: staged }).then(result => {
-      if (!live) return;
+    readGit(path, { kind: active.conflict ? 'conflict' : 'diff', a: active.path, checked: staged }, controller.signal).then(result => {
+      if (controller.signal.aborted) return;
       setDetail(result); setEdited(result.text); setDetailError('');
       if (!staged && result.after === undefined && /\.(png|jpe?g|gif|webp)$/i.test(active.path)) {
-        void git(path, { kind: 'image', a: active.path }).then(info => { if (live) setImage(info.text); }).catch(() => {});
+        void readGit(path, { kind: 'image', a: active.path }, controller.signal).then(info => { if (!controller.signal.aborted) setImage(info.text); }).catch(() => {});
       }
-    }).catch(error => { if (live) setDetailError(failure(error).message); });
-    return () => { live = false; };
+    }).catch(error => { if (!controller.signal.aborted) setDetailError(failure(error).message); });
+    return () => { controller.abort(); };
   }, [active, path, staged, busy]);
 
   const stage = (file: Change, check: boolean) => {

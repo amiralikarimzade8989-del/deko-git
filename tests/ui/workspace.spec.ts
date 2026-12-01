@@ -149,3 +149,36 @@ test('the Persian tour follows live controls, handles a missing project, and rem
   await page.getByRole('button', { name: 'تور با دِکو', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
+
+test('history loads after an in-progress Git read releases the repository', async ({ page }) => {
+  await page.addInitScript(() => {
+    let count = 0;
+    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {
+      transformCallback: () => 1,
+      unregisterCallback: () => {},
+      metadata: { currentWebview: { label: 'main' }, currentWindow: { label: 'main' } },
+      invoke: async (command: string, args?: { request?: { kind?: string } }) => {
+        switch (command) {
+          case 'profile': return { settings: { welcomeTour: 'deku-live-tour-v1' }, recent: [], activity: [] };
+          case 'git_info': return 'git version test';
+          case 'plugin:dialog|open': return 'C:/example/project';
+          case 'project': return { path: 'C:/example/project', bare: false, trusted: true, kind: 'worktree' };
+          case 'status': return { branch: 'main', oid: 'abc', upstream: null, ahead: 0, behind: 0, stashes: 0, state: 'idle', files: [] };
+          case 'git_operation':
+            if (args?.request?.kind === 'history') {
+              if (++count < 3) throw { code: 'busy', message: 'A Git operation is already running on this repository.' };
+              return { text: ['abc', '', 'Tester', '2026-01-01T10:00:00Z', 'HEAD -> main', 'First version', ''].join('\0') };
+            }
+            return { text: '' };
+          default: return null;
+        }
+      },
+    };
+  });
+  await page.goto('/');
+  await page.getByText('Git detected', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Choose a folder', exact: true }).click();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(page.getByRole('button', { name: /First version/ })).toBeVisible();
+  await expect(page.getByText('A Git operation is already running on this repository.')).toHaveCount(0);
+});
